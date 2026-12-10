@@ -1,0 +1,14 @@
+node_modules/
+release/
+test-results/
+*.log
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+Thumbs.db
+electron-runtime.zip
+electron-SHASUMS256.txt
