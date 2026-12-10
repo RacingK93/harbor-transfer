@@ -1,5 +1,22 @@
 # 验证记录
 
+## v2.0.0 .NET / WPF 迁移（2026-12-10）
+
+- .NET 10 WPF 项目编译成功，0 警告、0 错误；应用不依赖 Electron / Node.js。
+- `node tests/dotnet-integration.cjs`：11 组检查通过。
+- WPF 主窗口：14px 字号、实际运行版本、目录读取、渲染；真实 SFTP 连接、列表、搜索、路径跳转、收藏标签及最小窗口双栏。
+- 配置：旧配置单向导入、旧文件不变、不兼容旧密文提醒、DPAPI 加密 / 解密、收藏作用域隔离、重启持久化。
+- 协议：SFTP / FTP / FTPS 本机真实服务器，中文目录、300,001 字节随机二进制上传下载一致、重命名和递归删除。
+- 信任验证：SFTP 拒绝不可信主机；FTPS 默认拒绝自签名证书；成功 FTPS 测试通过内部测试构造器信任临时 CA，产品界面不暴露忽略证书开关。
+- 队列：真实 SFTP 递归上传下载、空目录、同名跳过与覆盖；故障清理临时文件、原文件保护、取消和清理历史。
+- NuGet（含传递依赖）安全检查：当前源未发现已知漏洞。
+- 使用 .NET SDK 10.0.405，SSH.NET 2026.0.1、FluentFTP 55.1.0。
+- 独立单文件发布成功：`release/Harbor-2.0.0-Windows-x64.exe`，67,987,620 字节（约 64.8 MiB），自带 .NET 运行时。
+- 依赖 Desktop Runtime 的精简单文件发布成功：`release/Harbor-2.0.0-Windows-x64-FrameworkDependent.exe`，6,642,370 字节（约 6.3 MiB）。
+- 原有 Electron / Node 测试 `npm test` 回归 11 / 11 通过，旧测试服务器扩展了标准 SFTP flags 与认证方法列表以兼容 SSH.NET。
+- 渲染产物：`test-results/wpf-workspace.png`、`test-results/wpf-connected.png`。本机 computer-use 可读取窗口控件，但抓屏被其他前台应用遮挡，因此视觉检查采用 WPF 渲染产物；尚未完成多显示器不同 DPI 的人工对比。
+
+
 ## v1.1.1 版本显示（2026-12-10）
 
 - 原生窗口左上角标题显示 `Harbor v1.1.1 · 文件传输`，Harbor 标识下方和侧栏底部显示实际运行版本。

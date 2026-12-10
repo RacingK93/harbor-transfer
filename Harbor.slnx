@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="dotnet/Harbor/Harbor.csproj" />
+  <Project Path="dotnet/Harbor.Tests/Harbor.Tests.csproj" />
+</Solution>

@@ -8,7 +8,7 @@ async function startSftp(root) {
   const { private: hostKey } = utils.generateKeyPairSync('ed25519');
   const server = new Server({ hostKeys: [hostKey] }, client => {
     peers.add(client); client.on('close', () => peers.delete(client)); client.on('error', () => {});
-    client.on('authentication', ctx => { if (ctx.method === 'password' && ctx.username === 'tester' && ctx.password === 'test-password') ctx.accept(); else ctx.reject(); });
+    client.on('authentication', ctx => { if (ctx.method === 'password' && ctx.username === 'tester' && ctx.password === 'test-password') ctx.accept(); else ctx.reject(['password']); });
     client.on('ready', () => client.on('session', accept => {
       const session = accept(); session.on('sftp', accept => {
         const stream = accept(), handles = new Map(); let sequence = 0;
@@ -29,8 +29,15 @@ async function startSftp(root) {
         });
         bind('READDIR', (id, h) => { const entry = get(h); if (!entry?.entries?.length) stream.status(id, status.EOF); else { stream.name(id, entry.entries); entry.entries = []; } });
         bind('OPEN', async (id, remote, flags) => {
-          const mode = utils.sftp.flagsToString(flags);
+          const constants = require('node:fs').constants;
+          // SSH.NET uses valid SFTP flag combinations not represented by Node string aliases.
+          const mode = ((flags & 3) === 3 ? constants.O_RDWR : flags & 2 ? constants.O_WRONLY : constants.O_RDONLY)
+            | (flags & 4 ? constants.O_APPEND : 0) | (flags & 8 ? constants.O_CREAT : 0)
+            | (flags & 16 ? constants.O_TRUNC : 0) | (flags & 32 ? constants.O_EXCL : 0);
           const fd = await fs.open(local(remote), mode); stream.handle(id, handle({ fd }));
+        });
+        bind('FSTAT', async (id, h) => {
+          stream.attrs(id, attrs(await get(h).fd.stat()));
         });
         bind('READ', async (id, h, offset, length) => {
           const buffer = Buffer.alloc(Math.min(length, 32768)); const { bytesRead } = await get(h).fd.read(buffer, 0, buffer.length, offset);

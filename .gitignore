@@ -10,5 +10,11 @@ __pycache__/
 .venv/
 .DS_Store
 Thumbs.db
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+.tools/
 electron-runtime.zip
 electron-SHASUMS256.txt

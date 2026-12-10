@@ -1,88 +1,81 @@
 # Harbor 文件传输
 
-一个面向 Windows 的中文桌面文件传输工具，采用 Electron + Node.js，交互参考 Xftp 的本地 / 远程双栏布局。
+Harbor 2.0 是基于 **.NET 10 + WPF** 的 Windows 原生文件传输客户端，支持 SFTP、FTP 和显式 FTPS。本地 / 远程双栏布局，提供站点管理、目录收藏和传输队列。
+
+正文使用 14px 字号，辅助文字以 12–13px 为主，提高对比度，启用 Per-Monitor V2 DPI、布局取整和 WPF Display 文字排版。窗口标题与左上角均显示实际运行版本。
+
+## 运行
+
+- **免安装独立版**：`release/Harbor-2.0.0-Windows-x64.exe`，自带 .NET 运行时，直接运行即可，无需 Node.js、Electron 或预装 .NET。
+- **精简版**：`release/Harbor-2.0.0-Windows-x64-FrameworkDependent.exe`，需要安装 Microsoft .NET 10 Desktop Runtime x64。机器已有该运行时可选此版本。
+
+`release/` 是本机构建输出，不提交到 Git。下载源码后可按下文编译。
 
 ## 使用
 
-本仓库提供完整源码。首次从 GitHub 下载源码后，可按下方「开发与构建」执行 `npm install`、`npm start`，或运行 `npm run dist` 生成 Windows 便携版；`release/` 是本机构建输出，不纳入 Git 版本管理。
+1. 点击「新建连接」，填写主机、端口、用户名和密码，也可指定 OpenSSH 私钥与口令。连接站点后，双击左侧站点即可快速重连，右键可编辑或删除站点。
+2. SFTP 首次连接需要核对服务器 SHA256 指纹，指纹变更时再次警告。FTP 不加密，建议优先使用 SFTP 或 FTPS。
+3. 左栏浏览本地文件，右栏浏览服务器；路径栏可直接输入路径，回车跳转。支持排序、搜索、隐藏项、Ctrl / Shift 多选。
+4. 选择文件后点击中间箭头，或跨栏拖动开始传输。也可把 Windows 资源管理器中的文件拖入远程栏。确认框中选择覆盖或跳过同名文件，默认跳过。
+5. 底部查看进度、速度与日志，右键队列任务可取消。目录递归传输并保留空目录，符号链接跳过。
+6. 远程路径旁的 ☆ 可收藏目录；点击收藏标签跳转，右键标签编辑；「管理」可修改或移除收藏。收藏按协议、主机、端口和用户名分开保存。
 
-直接运行 `release/Harbor-1.1.1-Windows-x64.exe`，无需安装 Node.js。已有站点、保存的密码与主机指纹会继续使用。
+右键文件支持新建目录、重命名、复制路径、删除等。本地删除进入回收站，远程删除需确认且无法撤销。
 
-便携版约 103 MB。`release/Harbor-1.1.1-SHA256.txt` 提供文件校验值，`VALIDATION.md` 记录了协议与界面验证结果。窗口左上角标题和 Harbor 标识下方显示当前运行版本（例如 `Harbor v1.1.1 · 文件传输`）；版本来自程序本身，无需依赖 EXE 文件名判断。
+快捷键：`F5` 刷新、`F2` 重命名、`Alt+↑` 上一级、`Delete` 删除。
 
-1. 点击「新建连接」，填写协议、主机、端口、用户名与密码。SFTP 也可选择 OpenSSH 格式的私钥及私钥口令。
-2. 首次 SFTP 连接需要核对并确认服务器的 SHA256 指纹；指纹变化时会再次警告。
-3. 左侧浏览本地目录，右侧浏览远程目录。选择文件后点击中间箭头，或将文件拖到另一侧。
-4. 确认传输目的地与同名处理策略。默认跳过已有文件，可主动选择覆盖。
-5. 在底部查看传输进度、速度和活动日志。右键文件可重命名、复制路径、删除等。
+## 从 Electron 版迁移
 
-保存的站点会显示在左侧。点击站点连接，点击站点右侧的「⋯」或右键可编辑。密码默认不保存；勾选记住密码后，通过 Electron `safeStorage` 使用 Windows DPAPI 加密保存在当前用户的配置目录。私钥仅保存路径。
+首次启动时，如果不存在 .NET 配置，会从 `%APPDATA%/harbor-transfer/settings.json` 导入站点、收藏和已信任的 SSH 主机指纹，并写入独立的 `settings-dotnet.json`。旧文件保持原样，旧版仍可运行。
 
-### 远程目录收藏（v1.1.0）
+凭据使用 Windows DPAPI 加密。能解密的旧凭据自动迁移；不支持的旧凭据格式会清除新配置中的密码并在日志提示重新输入，原始密文仍留在旧文件。重新输入并勾选记住密码后，以当前 Windows 用户身份加密保存。私钥保存文件路径，不复制私钥内容。
 
-1. 连接服务器并打开常用目录，点击远程路径右侧的 **☆**，填写收藏名称并保存；也可以右键远程文件夹，选择「收藏此目录」。
-2. 收藏会显示在远程路径下方，点击名称即可跳转；当前目录的收藏会高亮。多个收藏超出宽度时可横向滚动。
-3. 点击「管理」可打开收藏目录、修改名称和路径、移除收藏。右键快捷标签或点击已收藏目录的星标，也可直接编辑。
-4. 收藏保存在本机，关闭或重启应用后仍会保留。不同协议、主机、端口、用户名分别保存，即使未保存站点也可以收藏；更改站点名称不会影响收藏。
-
-移除收藏只删除快捷入口，不会修改服务器目录。如果远程目录已被移动或删除，点击时会提示错误并保留原来的文件列表，可在管理中修改路径。
-
-## 已实现
-
-- SFTP、FTP、显式 FTPS（端口通常为 21，使用系统证书验证）。
-- 密码认证、SFTP 私钥及加密私钥认证。
-- 站点保存、编辑、搜索与删除。
-- 远程目录收藏、快捷跳转、收藏名称与路径编辑、按服务器及账号分别持久保存。
-- 双栏目录浏览、手动路径跳转、排序、搜索、隐藏文件切换。
-- Ctrl / Shift 多选、应用内跨栏拖拽、文件夹递归传输与空目录保留。
-- 串行传输队列、字节进度、速度、取消与清除历史。
-- 临时文件传输与完成后改名，传输失败尽力清理临时文件。
-- 创建文件夹、重命名、远程递归删除；本地删除进入 Windows 回收站。
-- SFTP 首次主机身份确认、主机指纹变更提醒。
-
-快捷键：`F5` 刷新，`F2` 重命名，`Alt+↑` 上一级，文件栏内 `Ctrl+A` 全选，`Delete` 删除（需确认），`Esc` 取消选择。
+此后两版使用各自的配置文件，不会实时同步。可通过 `HARBOR_DATA_DIR` 环境变量为测试或多实例指定独立配置目录。
 
 ## 开发与构建
 
-要求 Windows x64、Node.js 22 或更新版本。
+需要 Windows x64 和 .NET 10 SDK（可使用 Visual Studio / Rider / VS Code）。
 
 ```powershell
-npm install
-npm start
-npm test
-npm run test:ui
-npm run test:bookmarks
-npm run dist
+dotnet build Harbor.slnx
+dotnet run --project dotnet/Harbor
+powershell -ExecutionPolicy Bypass -File scripts/build-dotnet.ps1
+# 仅发布需要 Desktop Runtime 的精简版
+powershell -ExecutionPolicy Bypass -File scripts/build-dotnet.ps1 -FrameworkDependent
 ```
 
-如果 Electron 的 GitHub 下载缓慢，可在安装前配置下载镜像：
-
-```powershell
-$env:ELECTRON_MIRROR = 'https://npmmirror.com/mirrors/electron/'
-npm install
-```
-
-如果本机没有 C++ 编译环境，可跳过 SSH2 的可选加密加速模块：先执行 `npm install --ignore-scripts`，再执行 `node node_modules/electron/install.js`。SSH2 会使用 Node.js 自带加密实现。
-
-### 代码结构
+发布脚本优先使用项目本地 `.tools/dotnet/dotnet.exe`，否则使用系统 `dotnet`。本地 SDK 不纳入仓库。
 
 ```text
-src/main.cjs             主进程、IPC、文件操作、服务器指纹确认
-src/preload.cjs          隔离的桌面 API
-src/remote.cjs           SFTP / FTP / FTPS 协议适配
-src/store.cjs            站点与加密凭据持久化
-src/transfers.cjs        队列、递归传输、冲突策略、取消与临时文件
-src/renderer/           中文界面与交互
-tests/                  单元测试、真实协议测试、Electron 界面集成测试
-release/                Windows 构建输出
+dotnet/Harbor/             WPF 界面与 C# 应用
+  App.xaml                统一字体、颜色和控件样式
+  MainWindow.*            主窗口与操作协调
+  FilePane.*              文件列表、路径、过滤、快捷键和拖拽
+  Dialogs.cs              连接与收藏输入窗口
+  RemoteClient.cs         SSH.NET / FluentFTP 协议适配
+  TransferQueue.cs        串行队列、取消、递归与临时文件
+  SettingsStore.cs        配置、DPAPI 凭据和旧版迁移
+dotnet/Harbor.Tests/       无外部测试框架的集成检查
+src/                      原 Electron 1.x 源码，作为历史版本保留
+tests/                    本机协议测试服务器与旧版测试
 ```
 
-`npm test` 包括内存隔离的凭据存储和队列行为测试，以及通过回环地址启动 SSH2 测试服务器的真实 SFTP 协议测试。`npm run test:ui` 使用临时配置目录与本地测试服务器验证桌面完整操作，不使用现有站点与真实服务器账号。
+应用自身无需 Node.js 或 Python。只有协议集成测试需要本机 Node.js 和 Python：
 
-可选的真实 FTP / FTPS 测试：先执行 `python -m pip install -r tests/requirements.txt`，再执行 `npm run test:ftp`。测试仅监听本机回环地址，FTPS 使用临时生成的测试证书并显式信任该测试 CA，不关闭 TLS 验证。
+```powershell
+npm ci --ignore-scripts
+python -m pip install -r tests/requirements.txt
+node tests/dotnet-integration.cjs
+```
+
+测试脚本优先使用 `.tools/dotnet/dotnet.exe`，也可设置 `HARBOR_DOTNET` 指定 SDK，未找到本地 SDK 时使用系统 `dotnet`。测试只连接本机回环地址，使用临时账号、SSH 密钥及 TLS 证书，不连接生产服务器。
+
+`VALIDATION.md` 记录测试范围。Electron 旧版开发说明在 `dotnet/ELECTRON-README.md`。
 
 ## 当前边界
 
-这是可运行的首版，不具备 Xftp 的全部能力。目前单窗口只连接一个站点，同一连接的目录操作与传输依次执行，大文件传输期间远程浏览会等待；未实现断点续传、自动重连、目录同步、SSH 跳板机和内置终端。符号链接不会递归传输，FTP 取消正在进行的传输时会断开连接。SFTP 标准 rename 不支持替换时，覆盖会安全失败并保留原文件。
+单窗口连接一个站点，远程浏览与传输依次执行；大文件传输中远程目录操作需排队。取消会在当前数据块或网络超时结束后生效；FTP 传输异常或取消可能断开连接。暂未实现断点续传、自动重连、目录同步、SSH 跳板机和终端。
 
-FTPS 使用有效受信任证书，不提供忽略证书验证的开关。原生 `.ppk` 私钥请先转换为 OpenSSH 格式。未签名的便携版 EXE 可能显示 Windows 发布者提示；正式分发建议配置代码签名证书。
+SFTP 支持 OpenSSH 原子替换扩展时优先使用；服务器不支持该扩展时，覆盖采用先改名备份、替换成功后清理备份的方式。该回退方式不是原子操作，网络断开时可能保留 `.harbor-backup-*` 文件，可人工恢复，应用不会先删除原文件。
+
+FTPS 使用系统证书链验证，不允许忽略不可信证书。原生 `.ppk` 私钥需先转换为 OpenSSH 格式。发布包尚未代码签名。
