@@ -11,6 +11,6 @@ Harbor 2.0 的界面、文件管理、配置和传输均由 C# / WPF 实现，�
 - 14px 正文、12–13px 辅助文字、40px 文件行，Per-Monitor V2 DPI。
 - 原生 DataGrid 支持多选、排序、键盘和虚拟化；保留双栏、队列与收藏。
 
-旧 Electron 实现和测试保留在 `src/`、`tests/`，旧操作说明保留为 `dotnet/ELECTRON-README.md`。新版本开发入口是根目录的 `Harbor.slnx`。
+新版本开发入口是根目录的 `Harbor.slnx`。Electron 1.1.1 的源码、测试和开发说明已归档到 [`legacy/electron` 分支](https://github.com/RacingK93/harbor-transfer/tree/legacy/electron)。
 
 尚未增加断点续传、目录同步、多连接和终端。SFTP 无原子覆盖扩展时会采用备份后替换的回退方式；断网时可能留下可恢复的备份文件。FTPS 不跳过证书验证。

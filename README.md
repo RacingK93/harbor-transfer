@@ -62,8 +62,8 @@ dotnet/Harbor/             WPF 界面与 C# 应用
   TransferQueue.cs        串行队列、取消、递归与临时文件
   SettingsStore.cs        配置、DPAPI 凭据和旧版迁移
 dotnet/Harbor.Tests/       无外部测试框架的集成检查
-src/                      原 Electron 1.x 源码，作为历史版本保留
-tests/                    本机协议测试服务器与旧版测试
+assets/                   WPF 应用和安装包共用图标
+tests/                    .NET 集成测试入口与本机协议测试服务器
 ```
 
 应用自身无需 Node.js 或 Python。只有协议集成测试需要本机 Node.js 和 Python：
@@ -76,7 +76,7 @@ node tests/dotnet-integration.cjs
 
 测试脚本优先使用 `.tools/dotnet/dotnet.exe`，也可设置 `HARBOR_DOTNET` 指定 SDK，未找到本地 SDK 时使用系统 `dotnet`。测试只连接本机回环地址，使用临时账号、SSH 密钥及 TLS 证书，不连接生产服务器。
 
-`VALIDATION.md` 记录测试范围。Electron 旧版开发说明在 `dotnet/ELECTRON-README.md`。
+`VALIDATION.md` 记录测试范围。Electron 1.1.1 的源码、测试和开发说明已归档到 [`legacy/electron` 分支](https://github.com/RacingK93/harbor-transfer/tree/legacy/electron)。
 
 ## 当前边界
 

@@ -16,5 +16,3 @@ Thumbs.db
 *.user
 *.suo
 .tools/
-electron-runtime.zip
-electron-SHASUMS256.txt
