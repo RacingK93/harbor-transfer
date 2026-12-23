@@ -141,23 +141,55 @@ public partial class MainWindow : Window
         var client = remote ?? throw new InvalidOperationException("请先连接服务器");
         await gate.WaitAsync(); try { if (client != remote) throw new InvalidOperationException("连接已切换"); await Task.Run(() => action(client)); } finally { gate.Release(); }
     }
-    private async Task NewFolder(FilePane pane)
+    internal async Task NewFolder(FilePane pane)
     {
-        if (pane.CurrentPath.Length == 0) throw new InvalidOperationException("请先打开目录");
-        var input = new InputDialog(this, "新建目录", "位置：" + pane.CurrentPath, "新建文件夹"); if (input.ShowDialog() != true) return;
-        RemotePath.ValidateName(input.Value, !pane.IsRemote);
-        if (pane.IsRemote) await RemoteOperation(r => r.CreateDirectory(RemotePath.Join(pane.CurrentPath, input.Value)));
-        else { var target = Path.Combine(pane.CurrentPath, input.Value); if (Path.Exists(target)) throw new IOException("同名项目已存在"); Directory.CreateDirectory(target); }
-        await Load(pane, pane.CurrentPath); Log("已新建目录：" + input.Value);
+        var directory = pane.CurrentPath;
+        if (directory.Length == 0) throw new InvalidOperationException("请先打开目录");
+        var input = new InputDialog(this, "新建目录", "位置：" + directory, "新建文件夹");
+        if (input.ShowDialog() != true) return;
+
+        var name = input.Value;
+        RemotePath.ValidateName(name, !pane.IsRemote);
+        if (pane.IsRemote)
+        {
+            var target = RemotePath.Join(directory, name);
+            await RemoteOperation(r => r.CreateDirectory(target));
+        }
+        else
+        {
+            var target = Path.Combine(directory, name);
+            if (Path.Exists(target)) throw new IOException("同名项目已存在");
+            Directory.CreateDirectory(target);
+        }
+        await Load(pane, pane.CurrentPath);
+        Log("已新建目录：" + name);
     }
-    private async Task Rename(FilePane pane)
+    internal async Task Rename(FilePane pane)
     {
-        if (pane.Selected.Count != 1) throw new InvalidOperationException("请选择一个文件或目录"); var entry = pane.Selected[0];
-        var input = new InputDialog(this, "重命名", "请输入新的名称", entry.Name); if (input.ShowDialog() != true || input.Value == entry.Name) return;
-        RemotePath.ValidateName(input.Value, !pane.IsRemote);
-        if (pane.IsRemote) await RemoteOperation(r => r.Rename(entry.FullPath, RemotePath.Join(pane.CurrentPath, input.Value)));
-        else { var target = Path.Combine(pane.CurrentPath, input.Value); if (Path.Exists(target)) throw new IOException("同名项目已存在"); if (entry.IsDirectory) Directory.Move(entry.FullPath, target); else File.Move(entry.FullPath, target); }
-        await Load(pane, pane.CurrentPath); Log("已重命名：" + input.Value);
+        var selected = pane.Selected;
+        if (selected.Count != 1) throw new InvalidOperationException("请选择一个文件或目录");
+        var entry = selected[0];
+        var directory = pane.CurrentPath;
+        var input = new InputDialog(this, "重命名", "请输入新的名称", entry.Name);
+        if (input.ShowDialog() != true) return;
+
+        var name = input.Value;
+        if (name == entry.Name) return;
+        RemotePath.ValidateName(name, !pane.IsRemote);
+        if (pane.IsRemote)
+        {
+            var target = RemotePath.Join(directory, name);
+            await RemoteOperation(r => r.Rename(entry.FullPath, target));
+        }
+        else
+        {
+            var target = Path.Combine(directory, name);
+            if (Path.Exists(target)) throw new IOException("同名项目已存在");
+            if (entry.IsDirectory) Directory.Move(entry.FullPath, target);
+            else File.Move(entry.FullPath, target);
+        }
+        await Load(pane, pane.CurrentPath);
+        Log("已重命名：" + name);
     }
     private async Task Delete(FilePane pane)
     {

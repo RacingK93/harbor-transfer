@@ -8,10 +8,10 @@ Harbor 2.0 是基于 **.NET 10 + WPF** 的 Windows 原生文件传输客户端�
 
 [**下载最新版本（GitHub Releases）**](https://github.com/RacingK93/harbor-transfer/releases/latest)
 
-- [**Windows x64 安装版（推荐）**](https://github.com/RacingK93/harbor-transfer/releases/download/v2.0.0/Harbor-2.0.0-Windows-x64-Setup.exe)：自带 .NET，安装到当前用户，提供开始菜单快捷方式与卸载入口，无需管理员权限。
-- [**Windows x64 免安装独立版**](https://github.com/RacingK93/harbor-transfer/releases/download/v2.0.0/Harbor-2.0.0-Windows-x64.exe)：自带 .NET，下载后直接运行，无需 Node.js、Electron 或预装 .NET。
-- [精简版](https://github.com/RacingK93/harbor-transfer/releases/download/v2.0.0/Harbor-2.0.0-Windows-x64-FrameworkDependent.exe)：需要安装 Microsoft .NET 10 Desktop Runtime x64，已有该运行时可选此版本。
-- [SHA256 校验文件](https://github.com/RacingK93/harbor-transfer/releases/download/v2.0.0/Harbor-2.0.0-SHA256.txt)。
+- [**Windows x64 安装版（推荐）**](https://github.com/RacingK93/harbor-transfer/releases/download/v2.0.1/Harbor-2.0.1-Windows-x64-Setup.exe)：自带 .NET，安装到当前用户，提供开始菜单快捷方式与卸载入口，无需管理员权限。
+- [**Windows x64 免安装独立版**](https://github.com/RacingK93/harbor-transfer/releases/download/v2.0.1/Harbor-2.0.1-Windows-x64.exe)：自带 .NET，下载后直接运行，无需 Node.js、Electron 或预装 .NET。
+- [精简版](https://github.com/RacingK93/harbor-transfer/releases/download/v2.0.1/Harbor-2.0.1-Windows-x64-FrameworkDependent.exe)：需要安装 Microsoft .NET 10 Desktop Runtime x64，已有该运行时可选此版本。
+- [SHA256 校验文件](https://github.com/RacingK93/harbor-transfer/releases/download/v2.0.1/Harbor-2.0.1-SHA256.txt)。
 
 支持 Windows 10 / 11 x64。普通用户选择上方安装版或免安装版即可，无需下载 Source code。卸载安装版会保留个人站点配置。`release/` 是本机构建输出，二进制通过 GitHub Releases 分发，不提交到 Git。
 

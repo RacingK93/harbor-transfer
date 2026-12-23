@@ -4,6 +4,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -22,7 +23,19 @@ internal static class Program
             {
                 Environment.SetEnvironmentVariable("HARBOR_DATA_DIR", Path.Combine(root, "ui-profile"));
                 var window = new MainWindow(); window.Show(); PumpUntil(() => ((FilePane)window.FindName("LocalPane")).CurrentPath.Length > 0);
-                Check(window.Title.Contains("v2.0.0"), "窗口标题版本"); Check(window.FontSize >= 14, "正文字号");
+                Check(window.Title.Contains($"v{App.Version}"), "窗口标题版本"); Check(window.FontSize >= 14, "正文字号");
+                var jobs = (DataGrid)window.FindName("JobsGrid");
+                var template = jobs.Columns.OfType<DataGridTemplateColumn>().Single().CellTemplate;
+                var cell = (StackPanel)template.LoadContent();
+                var job = new TransferJob { Entry = new FileEntry(), Destination = "/", Total = 200 };
+                cell.DataContext = job;
+                var progress = cell.Children.OfType<ProgressBar>().Single();
+                var binding = progress.GetBindingExpression(ProgressBar.ValueProperty);
+                Check(binding?.ParentBinding.Mode == System.Windows.Data.BindingMode.OneWay, "队列进度条单向读取任务进度");
+                job.Transferred = 100;
+                PumpUntil(() => progress.Value == 50);
+                job.Status = "已完成";
+                PumpUntil(() => progress.Value == 100);
                 window.UpdateLayout();
                 var bitmap = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32); bitmap.Render(window);
                 Directory.CreateDirectory("test-results"); using var file = File.Create("test-results/wpf-workspace.png"); var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bitmap)); encoder.Save(file);
@@ -65,7 +78,7 @@ internal static class Program
                 });
             }
             Test("SFTP 拒绝不信任的主机", () => { using var remote = new RemoteClient(); Throws(() => remote.Connect(new Site { Host = "127.0.0.1", Port = int.Parse(args[1]), Username = "tester", Password = "test-password" }, _ => false)); });
-            Test("WPF 连接、文件列表、筛选、目录跳转与收藏标签", () =>
+            Test("WPF 连接、文件列表、筛选、目录跳转、收藏标签、新建目录与重命名", () =>
             {
                 var site = new Site { Name = "本地验证服务器", Host = "127.0.0.1", Port = int.Parse(args[1]), Username = "tester", Password = "test-password" };
                 using (var probe = new RemoteClient())
@@ -79,6 +92,13 @@ internal static class Program
                 var search = (System.Windows.Controls.TextBox)pane.FindName("SearchBox"); search.Text = "应用目录"; Check(pane.Files.Items.Count == 1, "搜索筛选"); search.Clear();
                 var nav = window.Dispatcher.InvokeAsync(() => window.Load(pane, "/应用目录")).Task.Unwrap(); PumpUntil(() => nav.IsCompleted); Check(pane.CurrentPath == "/应用目录", "打开路径");
                 Check(((System.Windows.Controls.ItemsControl)pane.FindName("BookmarkItems")).Items.Count == 1, "收藏标签");
+                RunNameDialog(window, "新建子目录", () => window.NewFolder(pane));
+                var created = pane.Entries.Single(f => f.Name == "新建子目录" && f.IsDirectory);
+                pane.Files.SelectedItem = created;
+                RunNameDialog(window, "已重命名目录", () => window.Rename(pane));
+                Check(pane.Entries.Any(f => f.FullPath == "/应用目录/已重命名目录" && f.IsDirectory), "远程重命名后刷新列表");
+                Check(pane.Entries.All(f => f.Name != created.Name), "远程旧名称已移除");
+
                 var bitmap = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32); window.UpdateLayout(); bitmap.Render(window);
                 using (var file = File.Create("test-results/wpf-connected.png")) { var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bitmap)); encoder.Save(file); }
                 window.Width = 1100; window.Height = 740; window.UpdateLayout(); Check(pane.ActualWidth > 300, "最小窗口双栏可见");
@@ -120,6 +140,32 @@ internal static class Program
     private static void Test(string name, Action body) { body(); count++; Console.WriteLine("PASS: " + name); }
     private static void Check(bool condition, string message) { if (!condition) throw new Exception(message); }
     private static void Throws(Action body) { try { body(); } catch { return; } throw new Exception("Expected operation to fail"); }
+    private static void RunNameDialog(MainWindow window, string name, Func<Task> action)
+    {
+        var operation = window.Dispatcher.InvokeAsync(async () =>
+        {
+            var confirm = window.Dispatcher.InvokeAsync(() =>
+            {
+                var dialog = Application.Current.Windows.OfType<InputDialog>().Single(w => w.Owner == window);
+                try
+                {
+                    var form = (StackPanel)dialog.Content;
+                    form.Children.OfType<TextBox>().Single().Text = name;
+                    var footer = form.Children.OfType<StackPanel>().Single();
+                    var button = footer.Children.OfType<Button>().Single(b => b.IsDefault);
+                    button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                }
+                finally
+                {
+                    if (dialog.IsVisible) dialog.Close();
+                }
+            }, DispatcherPriority.Background);
+            await action();
+            await confirm.Task;
+        }).Task.Unwrap();
+        PumpUntil(() => operation.IsCompleted);
+        operation.GetAwaiter().GetResult();
+    }
     private static void PumpUntil(Func<bool> done)
     {
         var timeout = DateTime.UtcNow.AddSeconds(25);

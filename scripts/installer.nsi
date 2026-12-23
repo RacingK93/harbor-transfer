@@ -1,7 +1,7 @@
 Unicode true
 !include "MUI2.nsh"
 !ifndef HARBOR_VERSION
-  !define HARBOR_VERSION "2.0.0"
+  !error "Define HARBOR_VERSION using the Harbor project version"
 !endif
 !ifndef HARBOR_SOURCE
   !error "Define HARBOR_SOURCE as the absolute path of the self-contained Harbor.exe"

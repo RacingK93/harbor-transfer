@@ -4,7 +4,7 @@ using System.IO;
 namespace Harbor;
 public partial class App : Application
 {
-    public static string Version => typeof(App).Assembly.GetName().Version?.ToString(3) ?? "2.0.0";
+    public static string Version => typeof(App).Assembly.GetName().Version?.ToString(3) ?? "2.0.1";
     protected override void OnStartup(StartupEventArgs e)
     {
         DispatcherUnhandledException += (_, args) => { MessageBox.Show(args.Exception.Message, "Harbor", MessageBoxButton.OK, MessageBoxImage.Error); args.Handled = true; };
